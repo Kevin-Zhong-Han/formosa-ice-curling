@@ -233,15 +233,149 @@ function drawStampPopups(ctx, stamps) {
   }
 }
 
+function drawSkipCallTarget(ctx, skipCall, timeSec) {
+  if (!skipCall) return;
+  const tx = Math.max(RINK_LEFT + 35, Math.min(RINK_RIGHT - 35, skipCall.targetX));
+  const ty = Math.max(RINK_TOP + 35, Math.min(RINK_BOTTOM - 35, skipCall.targetY));
+  const pulse = 1 + 0.12 * Math.sin(timeSec * 5);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(217, 164, 65, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.arc(tx, ty, (STONE_RADIUS + 8) * pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const badgeText = `CALL: ${skipCall.callType}`;
+  ctx.font = `bold 20px ${FONT_STACK}`;
+  const bw = ctx.measureText(badgeText).width + 20;
+  const bx = Math.max(RINK_LEFT + 10, Math.min(RINK_RIGHT - bw - 10, tx - bw * 0.5));
+  const by = Math.max(RINK_TOP + 8, ty - STONE_RADIUS - 42);
+
+  ctx.fillStyle = 'rgba(23, 31, 69, 0.88)';
+  ctx.strokeStyle = '#FFC857';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, 28, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFE8B3';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badgeText, bx + bw * 0.5, by + 14);
+  ctx.restore();
+}
+
+function drawSpeechBubble(ctx, bubble) {
+  if (!bubble || !bubble.text) return;
+  ctx.save();
+  ctx.font = `bold 22px ${FONT_STACK}`;
+  const w = ctx.measureText(bubble.text).width + 32;
+  const h = 44;
+  const x = Math.max(RINK_LEFT + 16, Math.min(RINK_RIGHT - w - 16, bubble.x - w * 0.5));
+  const y = Math.max(RINK_TOP + 12, bubble.y - 72);
+
+  ctx.fillStyle = '#FFFBEB';
+  ctx.strokeStyle = '#3A2314';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#1E293B';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(bubble.text, x + w * 0.5, y + h * 0.5);
+  ctx.restore();
+}
+
+function drawBambooBrush(ctx, stone, timeSec) {
+  if (!stone || !stone.alive) return;
+  const wiggle = Math.sin(timeSec * 28) * 10;
+  const bx = stone.x + 34;
+  const by = stone.y + wiggle;
+
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.strokeStyle = '#8B5A2B';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(18, -28);
+  ctx.stroke();
+
+  ctx.fillStyle = '#D97706';
+  ctx.strokeStyle = '#78350F';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-8, -14, 16, 28, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMeasurementLines(ctx, scoringResult) {
+  if (!scoringResult || !scoringResult.scoringStones || scoringResult.scoringStones.length === 0) return;
+  const list = scoringResult.scoringStones;
+  ctx.save();
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const s = item.stone;
+    ctx.strokeStyle = s.team === 'red' ? '#C92A2A' : '#D97706';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(HOUSE_X, HOUSE_Y);
+    ctx.lineTo(s.x, s.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const mx = (HOUSE_X + s.x) * 0.5;
+    const my = (HOUSE_Y + s.y) * 0.5;
+    ctx.fillStyle = '#171F45';
+    ctx.strokeStyle = '#FFE8B3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mx, my, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `bold 20px ${FONT_STACK}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), mx, my + 1);
+  }
+  ctx.restore();
+}
+
 function renderStonesLayer(ctx, state) {
   drawSweepMarks(ctx, state.sweepMarks || []);
-  if (state.prediction && state.phase === 'AIMING') {
+  if (state.skipCall && state.phase === 'AIMING' && state.currentTeam === 'red') {
+    drawSkipCallTarget(ctx, state.skipCall, state.timeSec || 0);
+  }
+  if (state.prediction && (state.phase === 'AIMING' || state.phase === 'AI_AIMING')) {
     drawPredictionLine(ctx, state.prediction, state.currentTeam);
   }
   const stones = state.stones || [];
   for (let i = 0; i < stones.length; i++) {
     drawStone(ctx, stones[i]);
   }
+  if (state.isSweeping && state.activeStoneId) {
+    const active = stones.find((s) => s.id === state.activeStoneId);
+    if (active) drawBambooBrush(ctx, active, state.timeSec || 0);
+  }
+  if (state.measurementResult) {
+    drawMeasurementLines(ctx, state.measurementResult);
+  }
   drawEffects(ctx, state.effects || []);
+  if (state.aiBubble) {
+    drawSpeechBubble(ctx, state.aiBubble);
+  }
   drawStampPopups(ctx, state.stamps || []);
 }

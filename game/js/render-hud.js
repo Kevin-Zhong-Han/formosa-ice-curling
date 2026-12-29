@@ -129,7 +129,8 @@ function drawTopHud(ctx, state) {
   ctx.fillStyle = COLORS.textLight;
   ctx.font = `900 30px ${FONT_STACK}`;
   const endNum = Math.min(state.end || 1, TOTAL_ENDS);
-  const endText = state.end > TOTAL_ENDS ? 'EXTRA END' : (state.end === TOTAL_ENDS ? 'FINAL END' : `END ${endNum}/${TOTAL_ENDS}`);
+  let endText = state.end > TOTAL_ENDS ? 'EXTRA END' : (state.end === TOTAL_ENDS ? 'FINAL END' : `END ${endNum}/${TOTAL_ENDS}`);
+  if (state.isLastStone) endText = 'LAST STONE';
   ctx.fillText(endText, rx, 14);
 
   ctx.font = `bold 22px ${FONT_STACK}`;
@@ -188,6 +189,8 @@ function getControlLayout() {
     powerBar: { x: 626, y: 702, w: 320, h: 28 },
     sweepBar: { x: 974, y: 702, w: 282, h: 28 },
     playBtn: { x: 42, y: 540, w: 240, h: 96 },
+    playAgainBtn: { x: 140, y: 465, w: 260, h: 66 },
+    jiaobeiBtn: { x: 140, y: 465, w: 260, h: 66 },
   };
 }
 
@@ -307,10 +310,64 @@ function drawCornerStartPanel(ctx) {
   ctx.restore();
 }
 
+function drawLeftIcePanel(ctx, title, subtitle, btnRect, btnLabel) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(23, 31, 69, 0.94)';
+  ctx.strokeStyle = '#FFC857';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(70, 240, 400, 310, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFE8B3';
+  ctx.font = `900 36px ${FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 270, 305);
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = `bold 24px ${FONT_STACK}`;
+  ctx.fillText(subtitle, 270, 370);
+
+  if (btnRect && btnLabel) {
+    ctx.fillStyle = '#E8402A';
+    ctx.strokeStyle = '#FFC857';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(btnRect.x, btnRect.y, btnRect.w, btnRect.h, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `900 26px ${FONT_STACK}`;
+    ctx.fillText(btnLabel, btnRect.x + btnRect.w * 0.5, btnRect.y + btnRect.h * 0.5 + 1);
+  }
+  ctx.restore();
+}
+
 function renderHud(ctx, state) {
   drawTopHud(ctx, state);
   drawBottomPanel(ctx, state);
   if (state.showStartPanel) {
     drawCornerStartPanel(ctx);
+  } else if (state.phase === 'JIAOBEI' && state.jiaobeiResult) {
+    const lay = getControlLayout();
+    const jr = state.jiaobeiResult;
+    drawLeftIcePanel(
+      ctx,
+      'JIAOBEI 擲筊',
+      jr.label,
+      jr.result === 'xiao' ? lay.jiaobeiBtn : null,
+      jr.result === 'xiao' ? 'TOSS AGAIN' : null
+    );
+  } else if (state.phase === 'END_SCORING' && state.endBanner) {
+    drawLeftIcePanel(ctx, state.endBanner.title, state.endBanner.sub, null, null);
+  } else if (state.phase === 'MATCH_COMPLETE') {
+    const lay = getControlLayout();
+    const winTitle = state.redScore > state.goldScore
+      ? `RED WINS ${state.redScore}–${state.goldScore}`
+      : `GOLD WINS ${state.goldScore}–${state.redScore}`;
+    drawLeftIcePanel(ctx, winTitle, 'Night-Market Match Complete', lay.playAgainBtn, 'PLAY AGAIN');
   }
 }
