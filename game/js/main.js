@@ -52,30 +52,18 @@ const state = {
 };
 
 function syncHudDerivedState() {
-  const redThrowsDone = state.stones.filter((s) => s.team === 'red').length;
-  const totalThrown = state.throwIndex;
-  const firstTeam = state.hammer === 'red' ? 'gold' : 'red';
-  const redThrownCount = Math.floor((totalThrown + (firstTeam === 'red' ? 1 : 0)) / 2);
-  const goldThrownCount = totalThrown - redThrownCount;
-
-  state.redRemaining = Math.max(0, STONES_PER_TEAM - redThrownCount);
-  state.goldRemaining = Math.max(0, STONES_PER_TEAM - goldThrownCount);
+  const counts = computeThrownCounts(state.hammer, state.throwIndex);
+  state.redRemaining = counts.redRemaining;
+  state.goldRemaining = counts.goldRemaining;
   state.fgzActive = isFgzActive(state.throwIndex);
   state.isLastStone = state.throwIndex === STONES_PER_TEAM * 2 - 1;
-
-  const board = scoreBoard(state.stones);
-  if (board.winner && board.points > 0) {
-    state.holdingText = `HOLDING +${board.points} ${board.winner.toUpperCase()}`;
-  } else {
-    state.holdingText = '';
-  }
+  state.holdingText = formatHoldingText(state.stones);
 
   if (state.tutorialStep === 0 && state.matchStarted && state.end === 1 && state.throwIndex < 2) {
     state.hintText = 'Step 1: Aim with mouse & Q/E spin · Step 2: Click to throw · Step 3: Hold Space to sweep!';
   } else {
     state.hintText = 'Aim cursor · Click/Enter throw · Space/Wiggle sweep · Q/E spin · F fast AI · R restart · M mute';
   }
-  void redThrowsDone;
 }
 
 function addSkyLanterns(team, count) {

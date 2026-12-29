@@ -92,6 +92,39 @@ function applyPostThrowRules(prevStones, nextStones, throwIndexInEnd, throwingTe
   return { stones: finalStones, fgzRestored };
 }
 
+function computeEndHammers(end1Hammer, endScores) {
+  const hammers = [end1Hammer || 'red'];
+  for (let i = 0; i < endScores.length; i++) {
+    const sc = endScores[i];
+    const pts = sc.red > 0 ? sc.red : sc.gold;
+    const winner = sc.red > 0 ? 'red' : sc.gold > 0 ? 'gold' : null;
+    hammers.push(nextHammerAfterEnd(hammers[i], winner, pts));
+  }
+  return hammers;
+}
+
+function computeThrownCounts(hammer, throwIndex) {
+  const firstTeam = hammer === 'red' ? 'gold' : 'red';
+  const firstThrown = Math.ceil(throwIndex / 2);
+  const secondThrown = Math.floor(throwIndex / 2);
+  const redThrown = firstTeam === 'red' ? firstThrown : secondThrown;
+  const goldThrown = firstTeam === 'gold' ? firstThrown : secondThrown;
+  return {
+    redThrown,
+    goldThrown,
+    redRemaining: Math.max(0, STONES_PER_TEAM - redThrown),
+    goldRemaining: Math.max(0, STONES_PER_TEAM - goldThrown),
+  };
+}
+
+function formatHoldingText(stones) {
+  const board = scoreBoard(stones);
+  if (board.winner && board.points > 0) {
+    return `${board.winner.toUpperCase()} LIES ${board.points}`;
+  }
+  return '';
+}
+
 function createMatchState(startingHammer) {
   const hammer = startingHammer || 'red';
   return {

@@ -90,21 +90,22 @@ function drawSweepMarks(ctx, sweepMarks) {
     const m = sweepMarks[i];
     const lifeRatio = Math.max(0, m.life / m.maxLife);
     ctx.save();
-    ctx.globalAlpha = 0.7 * lifeRatio;
+    ctx.globalAlpha = 0.78 * lifeRatio;
     ctx.strokeStyle = COLORS.sweepBlue;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(m.x - 10, m.y - 12);
-    ctx.lineTo(m.x + 6, m.y - 4);
-    ctx.lineTo(m.x - 8, m.y + 4);
-    ctx.lineTo(m.x + 10, m.y + 12);
+    ctx.moveTo(m.x - 14, m.y - 22);
+    ctx.lineTo(m.x + 10, m.y - 8);
+    ctx.lineTo(m.x - 12, m.y + 8);
+    ctx.lineTo(m.x + 14, m.y + 22);
     ctx.stroke();
 
     if (m.sparkle) {
-      ctx.fillStyle = COLORS.sweepBlue;
+      ctx.fillStyle = '#1D4ED8';
       ctx.beginPath();
-      ctx.arc(m.x + 12, m.y - 8, 2.5, 0, Math.PI * 2);
+      ctx.arc(m.x + 16, m.y - 14, 3.2, 0, Math.PI * 2);
+      ctx.arc(m.x - 10, m.y + 16, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -116,9 +117,9 @@ function drawPredictionLine(ctx, simResult, team) {
   const path = simResult.path;
 
   ctx.save();
-  ctx.strokeStyle = team === 'red' ? 'rgba(224, 49, 49, 0.72)' : 'rgba(217, 164, 65, 0.8)';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([10, 8]);
+  ctx.strokeStyle = team === 'red' ? 'rgba(224, 49, 49, 0.82)' : 'rgba(217, 164, 65, 0.85)';
+  ctx.lineWidth = 5;
+  ctx.setLineDash([12, 9]);
   ctx.beginPath();
   ctx.moveTo(path[0].x, path[0].y);
   for (let i = 1; i < path.length; i++) {
@@ -129,18 +130,23 @@ function drawPredictionLine(ctx, simResult, team) {
 
   const endPt = simResult.thrownEnd;
   if (endPt && endPt.x >= RINK_LEFT && endPt.x <= RINK_RIGHT) {
-    ctx.strokeStyle = team === 'red' ? 'rgba(224, 49, 49, 0.65)' : 'rgba(242, 183, 5, 0.75)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = team === 'red' ? 'rgba(224, 49, 49, 0.72)' : 'rgba(242, 183, 5, 0.8)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(endPt.x, endPt.y, STONE_RADIUS, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = team === 'red' ? 'rgba(224, 49, 49, 0.16)' : 'rgba(242, 183, 5, 0.18)';
+    ctx.fillStyle = team === 'red' ? 'rgba(224, 49, 49, 0.14)' : 'rgba(242, 183, 5, 0.16)';
     ctx.fill();
   }
 
   if (simResult.firstContact) {
     const fc = simResult.firstContact;
+    ctx.strokeStyle = '#C92A2A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(fc.x, fc.y, STONE_RADIUS * 0.65, 0, Math.PI * 2);
+    ctx.stroke();
     drawBounceArrow(ctx, fc.x, fc.y, fc.targetVx, fc.targetVy, '#D97706');
     drawBounceArrow(ctx, fc.x, fc.y, fc.shooterVx, fc.shooterVy, '#2563C9');
   }
@@ -192,11 +198,23 @@ function drawEffects(ctx, effects) {
       ctx.rotate(ef.rot || 0);
       ctx.fillRect(-ef.size * 0.5, -ef.size * 0.5, ef.size, ef.size * 0.7);
     } else if (ef.type === 'ghost') {
-      ctx.globalAlpha = t * 0.45;
+      ctx.globalAlpha = ef.alpha !== undefined ? ef.alpha : t * 0.45;
       ctx.fillStyle = ef.color;
       ctx.beginPath();
-      ctx.arc(ef.x, ef.y, STONE_RADIUS * 0.9, 0, Math.PI * 2);
+      ctx.arc(ef.x, ef.y, STONE_RADIUS * 0.92, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else if (ef.type === 'speedLine') {
+      ctx.globalAlpha = ef.alpha !== undefined ? ef.alpha : 0.85;
+      ctx.strokeStyle = ef.color || '#FFFFFF';
+      ctx.lineWidth = ef.width || 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ef.x1, ef.y1);
+      ctx.lineTo(ef.x2, ef.y2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -296,25 +314,46 @@ function drawSpeechBubble(ctx, bubble) {
 function drawBambooBrush(ctx, stone, timeSec) {
   if (!stone || !stone.alive) return;
   const wiggle = Math.sin(timeSec * 28) * 10;
-  const bx = stone.x + 34;
+  const bx = stone.x + 38;
   const by = stone.y + wiggle;
 
   ctx.save();
   ctx.translate(bx, by);
-  ctx.strokeStyle = '#8B5A2B';
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(18, -28);
-  ctx.stroke();
 
-  ctx.fillStyle = '#D97706';
+  ctx.fillStyle = '#E09F3E';
   ctx.strokeStyle = '#78350F';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(-8, -14, 16, 28, 4);
+  ctx.moveTo(-6, -24);
+  ctx.lineTo(10, -28);
+  ctx.lineTo(14, 28);
+  ctx.lineTo(-6, 24);
+  ctx.closePath();
   ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = '#92400E';
+  ctx.lineWidth = 1.5;
+  for (let b = -18; b <= 18; b += 7) {
+    ctx.beginPath();
+    ctx.moveTo(-4, b);
+    ctx.lineTo(11, b * 1.15);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#8B5A2B';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(4, 0);
+  ctx.lineTo(48, -58);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#D9A441';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(22, -24);
+  ctx.lineTo(27, -31);
   ctx.stroke();
   ctx.restore();
 }

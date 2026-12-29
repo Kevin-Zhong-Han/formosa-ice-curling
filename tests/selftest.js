@@ -52,6 +52,7 @@ function testRules(ctx) {
 
   assert.equal(ctx.nextHammerAfterEnd('red', null, 0), 'red', 'Blank end must keep hammer');
   assert.equal(ctx.nextHammerAfterEnd('red', 'red', 1), 'gold', 'Scoring team loses hammer');
+  assert.equal(ctx.nextHammerAfterEnd('gold', 'red', 2), 'gold', 'Stealing leaves hammer with original holder');
 
   const guard = { id: 'g_guard', team: 'gold', x: 600, y: 415, alive: true, isProtectedGuard: true };
   const afterTakeout = [];
@@ -148,9 +149,55 @@ function verifyVendorAndMain() {
   }
 }
 
+function testScenesConsistency(ctx) {
+  const scenesCode = fs.readFileSync(path.join(gameDir, 'js', 'scenes.js'), 'utf8');
+  vm.runInContext(scenesCode, ctx, { filename: 'scenes.js' });
+
+  for (const name of ['cover', 'aim', 'takeout', 'final']) {
+    const st = { iceCondition: ctx.ICE_CONDITIONS.NORMAL };
+    ctx.loadShotScene(name, st);
+
+    for (let i = 0; i < st.stones.length; i++) {
+      for (let j = i + 1; j < st.stones.length; j++) {
+        const d = Math.hypot(st.stones[i].x - st.stones[j].x, st.stones[i].y - st.stones[j].y);
+        assert(d >= ctx.STONE_RADIUS * 2 - 0.5, `Scene ${name} has overlapping stones: dist=${d}`);
+      }
+    }
+
+    if (name !== 'final') {
+      const expectedHammer = ctx.computeEndHammers(st.endHammers[0], st.endScores).slice(-1)[0];
+      assert.equal(st.hammer, expectedHammer, `Scene ${name} hammer mismatch`);
+
+      const firstTeam = st.hammer === 'red' ? 'gold' : 'red';
+      const firstThrown = ctx.STONES_PER_TEAM - (firstTeam === 'red' ? st.redRemaining : st.goldRemaining);
+      const secondThrown = ctx.STONES_PER_TEAM - (st.hammer === 'red' ? st.redRemaining : st.goldRemaining);
+      assert(firstThrown === secondThrown || firstThrown === secondThrown + 1, `Scene ${name} invalid throw counts ${firstThrown} vs ${secondThrown}`);
+
+      const redOnIce = st.stones.filter((s) => s.team === 'red').length;
+      const goldOnIce = st.stones.filter((s) => s.team === 'gold').length;
+      const redThrown = ctx.STONES_PER_TEAM - st.redRemaining;
+      const goldThrown = ctx.STONES_PER_TEAM - st.goldRemaining;
+      assert(redOnIce <= redThrown, `Scene ${name} redOnIce ${redOnIce} > redThrown ${redThrown}`);
+      assert(goldOnIce <= goldThrown, `Scene ${name} goldOnIce ${goldOnIce} > goldThrown ${goldThrown}`);
+    } else {
+      const sc = ctx.scoreBoard(st.stones);
+      assert.equal(st.endScores[3].red, sc.winner === 'red' ? sc.points : 0, '4-final end 4 red score mismatch');
+      assert.equal(st.redScore, 6, '4-final expected RED 6');
+      assert.equal(st.goldScore, 2, '4-final expected GOLD 2');
+      assert.equal(st.skyLanterns.length, 8, '4-final expected 8 sky lanterns');
+    }
+
+    if (name === 'aim') {
+      assert(st.prediction && st.prediction.firstContact, '2-aim prediction must contact target stone');
+    }
+  }
+  console.log('[PASS] All 4 screenshot scenes rule-consistency checks');
+}
+
 const ctx = loadHeadlessGameContext();
 testPhysics(ctx);
 testRules(ctx);
+testScenesConsistency(ctx);
 testEasyAiMatches(ctx);
 testOfflineCompliance();
 verifyVendorAndMain();

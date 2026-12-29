@@ -37,59 +37,64 @@ function drawNightMarketStalls(ctx, timeSec) {
       const sx = st.x + s * stripeW;
       const sw = Math.min(stripeW, st.x + st.w - sx);
       ctx.fillStyle = s % 2 === 0 ? st.stripeA : st.stripeB;
-      ctx.fillRect(sx, STALL_TOP, sw, 22);
+      ctx.fillRect(sx, STALL_TOP, sw, 14);
       ctx.beginPath();
-      ctx.arc(sx + sw * 0.5, STALL_TOP + 22, sw * 0.5, 0, Math.PI);
+      ctx.arc(sx + sw * 0.5, STALL_TOP + 14, sw * 0.45, 0, Math.PI);
       ctx.fill();
     }
 
     ctx.fillStyle = '#3B1E0E';
     ctx.strokeStyle = '#FFC857';
     ctx.lineWidth = 2;
-    const signX = st.x + st.w * 0.5 - 108;
-    const signY = STALL_TOP + 24;
-    ctx.fillRect(signX, signY, 216, 24);
-    ctx.strokeRect(signX, signY, 216, 24);
+    const signX = st.x + st.w * 0.5 - 116;
+    const signY = STALL_TOP + 22;
+    ctx.fillRect(signX, signY, 232, 25);
+    ctx.strokeRect(signX, signY, 232, 25);
 
     ctx.fillStyle = '#FFE8B3';
     ctx.font = `bold 20px ${FONT_STACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${st.zh} ${st.en}`, st.x + st.w * 0.5, signY + 12);
+    ctx.fillText(`${st.zh} ${st.en}`, st.x + st.w * 0.5, signY + 13);
   }
 
   ctx.strokeStyle = '#2D1A10';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(RINK_LEFT, STALL_TOP + 4);
+  ctx.moveTo(RINK_LEFT, STALL_TOP + 3);
   for (let x = RINK_LEFT; x <= RINK_RIGHT; x += 60) {
-    const sag = Math.sin(((x - RINK_LEFT) % 120) / 120 * Math.PI) * 5;
-    ctx.lineTo(x, STALL_TOP + 4 + sag);
+    const sag = Math.sin(((x - RINK_LEFT) % 120) / 120 * Math.PI) * 4;
+    ctx.lineTo(x, STALL_TOP + 3 + sag);
   }
   ctx.stroke();
 
-  const lanternCount = 19;
-  for (let i = 0; i < lanternCount; i++) {
-    const lx = RINK_LEFT + 32 + i * ((RINK_W - 64) / (lanternCount - 1));
-    const sway = Math.sin(timeSec * 1.8 + i * 0.7) * 1.5;
-    const ly = STALL_TOP + 12 + (i % 2) * 2;
+  const lanternXs = [];
+  for (let i = 0; i < 3; i++) {
+    const sx = stalls[i].x;
+    const sw = stalls[i].w;
+    lanternXs.push(sx + 20, sx + 48, sx + sw - 48, sx + sw - 20);
+  }
+  for (let i = 0; i < lanternXs.length; i++) {
+    const lx = lanternXs[i];
+    const sway = Math.sin(timeSec * 1.8 + i * 0.7) * 1.4;
+    const ly = STALL_TOP + 15 + (i % 2) * 2;
 
     ctx.save();
     ctx.translate(lx + sway, ly);
     ctx.fillStyle = COLORS.lanternRed;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 11, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 10, 12, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = COLORS.lanternGold;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 5, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 4.5, 12, 0, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = COLORS.lanternGold;
-    ctx.fillRect(-5, -14, 10, 3);
-    ctx.fillRect(-4, 12, 8, 3);
+    ctx.fillRect(-4.5, -13, 9, 2.5);
+    ctx.fillRect(-4, 11, 8, 2.5);
     ctx.restore();
   }
 }
@@ -115,14 +120,28 @@ function drawIceSheet(ctx, timeSec) {
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 10; i++) {
     const gx = RINK_LEFT + 60 + i * 120;
-    const pulse = 0.08 + 0.02 * Math.sin(timeSec * 2 + i);
-    const radGrad = ctx.createRadialGradient(gx, RINK_TOP, 4, gx, RINK_TOP, 95);
-    radGrad.addColorStop(0, `rgba(255, 190, 90, ${pulse})`);
-    radGrad.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    const pulse = 0.06 + 0.015 * Math.sin(timeSec * 2 + i);
+    const radGrad = ctx.createRadialGradient(gx, RINK_TOP, 4, gx, RINK_TOP, 90);
+    radGrad.addColorStop(0, `rgba(255, 178, 80, ${pulse})`);
+    radGrad.addColorStop(1, 'rgba(255, 178, 80, 0)');
     ctx.fillStyle = radGrad;
-    ctx.fillRect(gx - 95, RINK_TOP, 190, 95);
+    ctx.fillRect(gx - 90, RINK_TOP, 180, 90);
   }
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.beginPath();
+  ctx.moveTo(220, RINK_TOP);
+  ctx.lineTo(340, RINK_TOP);
+  ctx.lineTo(180, RINK_BOTTOM);
+  ctx.lineTo(60, RINK_BOTTOM);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
+
+  ctx.fillStyle = 'rgba(31, 122, 140, 0.14)';
+  ctx.font = `900 22px ${FONT_STACK}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('FORMOSA ICE 夜市', RINK_LEFT + 22, RINK_TOP + 18);
 
   ctx.strokeStyle = COLORS.lineCenter;
   ctx.lineWidth = 2;
