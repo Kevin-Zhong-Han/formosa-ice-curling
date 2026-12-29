@@ -318,6 +318,18 @@ function stepVisuals(dt) {
 function initGame() {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+
+  const params = new URLSearchParams(window.location.search);
+  const shotParam = params.get('shot');
+  if (shotParam && typeof loadShotScene === 'function') {
+    loadShotScene(shotParam, state);
+    renderRink(ctx, state.timeSec);
+    renderStonesLayer(ctx, state);
+    renderHud(ctx, state);
+    window.__SHOT_READY__ = true;
+    return;
+  }
+
   syncHudDerivedState();
   updatePrediction();
 

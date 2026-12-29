@@ -131,6 +131,7 @@ function drawTopHud(ctx, state) {
   const endNum = Math.min(state.end || 1, TOTAL_ENDS);
   let endText = state.end > TOTAL_ENDS ? 'EXTRA END' : (state.end === TOTAL_ENDS ? 'FINAL END' : `END ${endNum}/${TOTAL_ENDS}`);
   if (state.isLastStone) endText = 'LAST STONE';
+  if (state.endLabelOverride) endText = state.endLabelOverride;
   ctx.fillText(endText, rx, 14);
 
   ctx.font = `bold 22px ${FONT_STACK}`;
