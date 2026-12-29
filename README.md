@@ -18,3 +18,9 @@ An original offline HTML5 Canvas curling game set in a Taiwanese night market.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+[
+best-curling-game-20261228-2125.svg
+](https://make.fun/bounty/best-curling-game-20261228-2125)
+![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+![rank](https://make.fun/badge/best-curling-game-20261228-2125/Kevin-Zhong-Han/formosa-ice-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard)
+![reward](https://make.fun/badge/best-curling-game-20261228-2125/Kevin-Zhong-Han/formosa-ice-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
