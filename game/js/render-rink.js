@@ -46,10 +46,10 @@ function drawNightMarketStalls(ctx, timeSec) {
     ctx.fillStyle = '#3B1E0E';
     ctx.strokeStyle = '#FFC857';
     ctx.lineWidth = 2;
-    const signX = st.x + st.w * 0.5 - 105;
+    const signX = st.x + st.w * 0.5 - 108;
     const signY = STALL_TOP + 24;
-    ctx.fillRect(signX, signY, 210, 24);
-    ctx.strokeRect(signX, signY, 210, 24);
+    ctx.fillRect(signX, signY, 216, 24);
+    ctx.strokeRect(signX, signY, 216, 24);
 
     ctx.fillStyle = '#FFE8B3';
     ctx.font = `bold 20px ${FONT_STACK}`;
@@ -61,10 +61,10 @@ function drawNightMarketStalls(ctx, timeSec) {
   ctx.strokeStyle = '#2D1A10';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(RINK_LEFT, STALL_TOP + 6);
+  ctx.moveTo(RINK_LEFT, STALL_TOP + 4);
   for (let x = RINK_LEFT; x <= RINK_RIGHT; x += 60) {
-    const sag = Math.sin(((x - RINK_LEFT) % 120) / 120 * Math.PI) * 8;
-    ctx.lineTo(x, STALL_TOP + 6 + sag);
+    const sag = Math.sin(((x - RINK_LEFT) % 120) / 120 * Math.PI) * 5;
+    ctx.lineTo(x, STALL_TOP + 4 + sag);
   }
   ctx.stroke();
 
@@ -72,7 +72,7 @@ function drawNightMarketStalls(ctx, timeSec) {
   for (let i = 0; i < lanternCount; i++) {
     const lx = RINK_LEFT + 32 + i * ((RINK_W - 64) / (lanternCount - 1));
     const sway = Math.sin(timeSec * 1.8 + i * 0.7) * 1.5;
-    const ly = STALL_TOP + 18 + (i % 2) * 3;
+    const ly = STALL_TOP + 12 + (i % 2) * 2;
 
     ctx.save();
     ctx.translate(lx + sway, ly);

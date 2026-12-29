@@ -193,7 +193,7 @@ function startNewMatch() {
   state.measurementResult = null;
   state.endBanner = null;
   state.sweepEnergy = SWEEP_MAX_ENERGY;
-  state.iceCondition = ICE_CONDITIONS.NORMAL;
+  state.iceCondition = drawIceCondition(1);
   state.matchStarted = true;
   state.showStartPanel = false;
   state.tutorialStep = 0;
@@ -202,6 +202,7 @@ function startNewMatch() {
 
 function runJiaobeiToss() {
   const jr = tossJiaobei();
+  playJiaobeiSound();
   state.jiaobeiResult = jr;
   state.phase = 'JIAOBEI';
   if (jr.hammer) {
@@ -223,6 +224,7 @@ function throwShot(shot) {
   state.phase = 'SLIDING';
   state.prediction = null;
   state.skipCall = null;
+  playThrowSound();
   if (state.currentTeam === 'red') state.tutorialStep = 1;
 }
 
@@ -393,9 +395,23 @@ function initGame() {
     onPointerDown: (pt) => {
       unlockAudio();
       const lay = getControlLayout();
-      if (state.showStartPanel && hitRect(pt, lay.playBtn)) {
-        startNewMatch();
-        return;
+      if (state.showStartPanel) {
+        if (hitRect(pt, lay.diffEasyBtn)) {
+          state.difficulty = 'easy';
+          return;
+        }
+        if (hitRect(pt, lay.diffNormalBtn)) {
+          state.difficulty = 'normal';
+          return;
+        }
+        if (hitRect(pt, lay.diffHardBtn)) {
+          state.difficulty = 'hard';
+          return;
+        }
+        if (hitRect(pt, lay.playBtn)) {
+          startNewMatch();
+          return;
+        }
       }
       if (state.phase === 'JIAOBEI' && state.jiaobeiResult && state.jiaobeiResult.result === 'xiao') {
         if (hitRect(pt, lay.jiaobeiBtn)) runJiaobeiToss();
@@ -541,6 +557,10 @@ function initGame() {
         state.endBanner = null;
         advanceMatchAfterEnd(state);
         if (state.phase === 'NEXT_END') {
+          state.iceCondition = drawIceCondition(state.end);
+          if (state.iceCondition.id !== 'NORMAL') {
+            pushStamp(`${state.iceCondition.id}!`, 640, 290, 48);
+          }
           prepareTurn();
         }
         syncHudDerivedState();

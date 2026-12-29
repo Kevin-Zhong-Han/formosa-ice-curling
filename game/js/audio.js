@@ -123,6 +123,42 @@ function playScoreGong(points) {
   }
 }
 
+function playThrowSound() {
+  if (!audioState.ctx || audioState.muted) return;
+  const ctx = audioState.ctx;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(340, now + 0.12);
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.14);
+}
+
+function playJiaobeiSound() {
+  if (!audioState.ctx || audioState.muted) return;
+  const ctx = audioState.ctx;
+  for (let i = 0; i < 2; i++) {
+    const t = ctx.currentTime + i * 0.08;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420 + i * 95, t);
+    osc.frequency.exponentialRampToValueAtTime(210, t + 0.06);
+    gain.gain.setValueAtTime(0.14, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.08);
+  }
+}
+
 function playFgzWoodblock() {
   if (!audioState.ctx || audioState.muted) return;
   const ctx = audioState.ctx;

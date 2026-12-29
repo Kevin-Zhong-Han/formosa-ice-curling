@@ -107,12 +107,12 @@ function loadShotScene(shotName, state) {
       makeSceneStone('a1', 'gold', 992, 416, 0.3),
       makeSceneStone('a2', 'gold', 1055, 365, -0.5),
       makeSceneStone('a3', 'red', 930, 480, 0.7),
-      makeSceneStone('ag1', 'gold', 630, 412, 0.1),
+      makeSceneStone('ag1', 'gold', 630, 428, 0.1),
     ];
     state.spin = 1;
     state.callType = 'TAKEOUT';
-    state.aimAngle = -0.055;
-    state.power = 88;
+    state.aimAngle = -0.115;
+    state.power = 84;
     state.sweepEnergy = 92;
     state.prediction = simulateShot(
       state.stones,

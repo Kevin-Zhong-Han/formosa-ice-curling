@@ -356,15 +356,15 @@ function drawMeasurementLines(ctx, scoringResult) {
 
 function renderStonesLayer(ctx, state) {
   drawSweepMarks(ctx, state.sweepMarks || []);
-  if (state.skipCall && state.phase === 'AIMING' && state.currentTeam === 'red') {
-    drawSkipCallTarget(ctx, state.skipCall, state.timeSec || 0);
-  }
   if (state.prediction && (state.phase === 'AIMING' || state.phase === 'AI_AIMING')) {
     drawPredictionLine(ctx, state.prediction, state.currentTeam);
   }
   const stones = state.stones || [];
   for (let i = 0; i < stones.length; i++) {
     drawStone(ctx, stones[i]);
+  }
+  if (state.skipCall && state.phase === 'AIMING' && state.currentTeam === 'red') {
+    drawSkipCallTarget(ctx, state.skipCall, state.timeSec || 0);
   }
   if (state.isSweeping && state.activeStoneId) {
     const active = stones.find((s) => s.id === state.activeStoneId);

@@ -110,15 +110,15 @@ function drawTopHud(ctx, state) {
 
   if (state.iceCondition && state.iceCondition.id !== 'NORMAL') {
     ctx.fillStyle = '#B91C1C';
-    ctx.fillRect(150, 55, 165, 30);
+    ctx.fillRect(140, 56, 178, 30);
     ctx.strokeStyle = '#FFE8B3';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(150, 55, 165, 30);
+    ctx.strokeRect(140, 56, 178, 30);
     ctx.fillStyle = '#FFFBEB';
     ctx.font = `bold 20px ${FONT_STACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(state.iceCondition.label, 232, 70);
+    ctx.fillText(`${state.iceCondition.id} ${state.iceCondition.zh}`, 229, 71);
   }
 
   drawScoreboard(ctx, state);
@@ -189,7 +189,10 @@ function getControlLayout() {
     takeoutBtn: { x: 476, y: 692, w: 124, h: 46 },
     powerBar: { x: 626, y: 702, w: 320, h: 28 },
     sweepBar: { x: 974, y: 702, w: 282, h: 28 },
-    playBtn: { x: 42, y: 540, w: 240, h: 96 },
+    playBtn: { x: 48, y: 558, w: 268, h: 72 },
+    diffEasyBtn: { x: 48, y: 424, w: 268, h: 38 },
+    diffNormalBtn: { x: 48, y: 468, w: 268, h: 38 },
+    diffHardBtn: { x: 48, y: 512, w: 268, h: 38 },
     playAgainBtn: { x: 140, y: 465, w: 260, h: 66 },
     jiaobeiBtn: { x: 140, y: 465, w: 260, h: 66 },
   };
@@ -286,27 +289,39 @@ function drawBottomPanel(ctx, state) {
   ctx.fillText(hint, 24, 772);
 }
 
-function drawCornerStartPanel(ctx) {
+function drawCornerStartPanel(ctx, state) {
   const lay = getControlLayout();
-  const r = lay.playBtn;
   ctx.save();
-  ctx.fillStyle = 'rgba(23, 31, 69, 0.92)';
+  ctx.fillStyle = 'rgba(23, 31, 69, 0.93)';
   ctx.strokeStyle = '#FFC857';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(r.x, r.y, r.w, r.h, 14);
+  ctx.roundRect(36, 384, 292, 260, 14);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#E8402A';
-  ctx.beginPath();
-  ctx.roundRect(r.x + 14, r.y + 14, r.w - 28, r.h - 28, 10);
-  ctx.fill();
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `900 34px ${FONT_STACK}`;
+  ctx.fillStyle = '#FFE8B3';
+  ctx.font = `bold 20px ${FONT_STACK}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.fillText('CHOOSE OPPONENT', 182, 404);
+
+  const diff = (state && state.difficulty) || 'normal';
+  drawButton(ctx, lay.diffEasyBtn, 'Easy · A-Mei', diff === 'easy', '#1F7A8C');
+  drawButton(ctx, lay.diffNormalBtn, 'Normal · Boss Lin', diff === 'normal', '#D97706');
+  drawButton(ctx, lay.diffHardBtn, 'Hard · Grandpa', diff === 'hard', '#9E1C1C');
+
+  const r = lay.playBtn;
+  ctx.fillStyle = '#E8402A';
+  ctx.strokeStyle = '#FFE8B3';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(r.x, r.y, r.w, r.h, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `900 32px ${FONT_STACK}`;
   ctx.fillText('PLAY 擲壺', r.x + r.w * 0.5, r.y + r.h * 0.5 + 1);
   ctx.restore();
 }
@@ -351,7 +366,7 @@ function renderHud(ctx, state) {
   drawTopHud(ctx, state);
   drawBottomPanel(ctx, state);
   if (state.showStartPanel) {
-    drawCornerStartPanel(ctx);
+    drawCornerStartPanel(ctx, state);
   } else if (state.phase === 'JIAOBEI' && state.jiaobeiResult) {
     const lay = getControlLayout();
     const jr = state.jiaobeiResult;
